@@ -6,7 +6,7 @@ const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const WHATSAPP_PATTERN = /^\+?[0-9()\s-]{7,20}$/;
 
 const QR_PRODUCT_CODES = new Set(["GHKCU50","BPC10","MOTSC40","DSIP5","NAD500","AMINO1MQ50","SET-WOLV10","SET-GLOW70","SET-KLOW80","BPC40","TB50010","KPV10","TA110","SS31_30"]);
-const DATA = { featured: [], beyond: [], sets: [], wider: [] };
+let productsForDisplay = [];
 
 function validateCommercialAuthority(authority) {
   const products = Array.isArray(authority?.products) ? authority.products : [];
@@ -28,7 +28,7 @@ function authorityProductForDisplay(product) {
     strength: product.strength,
     price: Number(product.publicPrice),
     accent: product.accent,
-    family: product.family,
+    kind: product.productKind,
     contents: product.contentsDisplay || ""
   };
 }
@@ -38,34 +38,22 @@ async function loadCommercialAuthority() {
   if (!response.ok) throw new Error("Commercial authority unavailable");
   const authority = await response.json();
   const active = validateCommercialAuthority(authority);
-  Object.keys(DATA).forEach((section) => { DATA[section] = []; });
-  active.sort((a, b) => Number(a.displayOrder) - Number(b.displayOrder)).forEach((product) => {
-    if (!Object.prototype.hasOwnProperty.call(DATA, product.catalogSection)) throw new Error(`Unsupported catalogue section for ${product.productCode}`);
-    DATA[product.catalogSection].push(authorityProductForDisplay(product));
-  });
+  productsForDisplay = active
+    .sort((a, b) => Number(a.displayOrder) - Number(b.displayOrder))
+    .map(authorityProductForDisplay);
 }
 
 function showCommercialAuthorityFailure() {
   const message = "The current PrimeX product list could not be verified. Please contact PrimeX rather than relying on an incomplete or cached price.";
-  const featured = $("#featured");
-  if (featured) featured.innerHTML = `<div class="form-status error" role="alert">${escapeHtml(message)}</div>`;
-  document.querySelectorAll("[data-drawer]").forEach((button) => { button.disabled = true; });
+  $("#individualCompounds").innerHTML = `<div class="form-status error" role="alert">${escapeHtml(message)}</div>`;
 }
 
-const DRAWERS = {
-  beyond: { eyebrow: "Beyond peptides", title: "Cellular & metabolic research", copy: "NAD+ · 5-Amino-1MQ" },
-  sets: { eyebrow: "Research sets", title: "Wolverine · Glow · Klow", copy: "View the collection" },
-  wider: { eyebrow: "Explore", title: "Wider range", copy: "View the wider range" }
-};
-
 let selected = [];
-let currentDrawer = null;
 let detailsOpen = false;
 let requestReference = null;
 
 const $ = (selector) => document.querySelector(selector);
-const allProducts = () => Object.values(DATA).flat();
-const productByCode = (code) => allProducts().find((product) => product.code === code);
+const productByCode = (code) => productsForDisplay.find((product) => product.code === code);
 const escapeHtml = (value) => String(value ?? "").replace(/[&<>"']/g, (character) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;", "'": "&#039;" }[character]));
 
 function createRequestReference() {
@@ -84,12 +72,11 @@ function total() {
   return selected.reduce((sum, item) => sum + item.price * item.quantity, 0);
 }
 
-function productCard(product, compact = false) {
+function productCard(product) {
   const isSelected = selected.some((item) => item.code === product.code);
   const contents = product.contents ? `<p class="card-contents">${escapeHtml(product.contents)}</p>` : "";
-  return `<article class="product-card${compact ? " product-card--compact" : ""}" style="--accent:${product.accent}">
+  return `<article class="product-card" style="--accent:${product.accent}">
     <div class="card-plane" aria-hidden="true"></div>
-    <div class="family-id" aria-hidden="true"><span></span></div>
     <h3>${escapeHtml(product.name)}</h3>
     <p class="card-spec">${escapeHtml(product.strength)} <span>·</span> £${product.price}</p>
     ${contents}
@@ -132,31 +119,11 @@ function resetRequestResult() {
   $("#copyRequest").hidden = true;
 }
 
-function renderFeatured() {
-  $("#featured").innerHTML = DATA.featured.map((product) => productCard(product)).join("");
-}
-
-function renderDrawer() {
-  const drawer = $("#supportDrawer");
-  document.querySelectorAll("[data-drawer]").forEach((button) => {
-    const isActive = button.dataset.drawer === currentDrawer;
-    button.classList.toggle("is-active", isActive);
-    button.setAttribute("aria-expanded", String(isActive));
-    button.querySelector("b").textContent = isActive ? "×" : "→";
-  });
-
-  if (!currentDrawer) {
-    drawer.hidden = true;
-    return;
-  }
-
-  const labels = DRAWERS[currentDrawer];
-  $("#drawerEyebrow").textContent = labels.eyebrow;
-  $("#drawerTitle").textContent = labels.title;
-  $("#drawerCopy").textContent = labels.copy;
-  $("#drawerGrid").className = `drawer-grid drawer-grid--${currentDrawer}`;
-  $("#drawerGrid").innerHTML = DATA[currentDrawer].map((product) => productCard(product, true)).join("");
-  drawer.hidden = false;
+function renderCatalogue() {
+  const sets = productsForDisplay.filter((product) => product.kind === "research_set");
+  const compounds = productsForDisplay.filter((product) => product.kind !== "research_set");
+  $("#individualCompounds").innerHTML = compounds.map(productCard).join("");
+  $("#researchSets").innerHTML = sets.map(productCard).join("");
 }
 
 function renderRequest() {
@@ -185,8 +152,7 @@ function renderRequest() {
 }
 
 function renderAll() {
-  renderFeatured();
-  renderDrawer();
+  renderCatalogue();
   renderRequest();
 }
 
@@ -297,21 +263,12 @@ document.addEventListener("click", (event) => {
     return;
   }
 
-  const drawerButton = event.target.closest("[data-drawer]");
-  if (drawerButton) {
-    currentDrawer = currentDrawer === drawerButton.dataset.drawer ? null : drawerButton.dataset.drawer;
-    renderDrawer();
-  }
 });
 
 document.addEventListener("change", (event) => {
   if (event.target.matches("[data-quantity-input]")) updateQuantity(event.target.dataset.quantityInput, Number.parseInt(event.target.value, 10));
 });
 
-$("#closeDrawer").addEventListener("click", () => {
-  currentDrawer = null;
-  renderDrawer();
-});
 $("#continueAction").addEventListener("click", openDetails);
 $("#copyRequest").addEventListener("click", copyRequest);
 $("#emailRequest").addEventListener("click", emailRequest);

@@ -6,7 +6,7 @@
   <meta name="robots" content="noindex, nofollow">
   <meta name="theme-color" content="#02070c">
   <title>PrimeX BioLabs — Early Access</title>
-  <link rel="stylesheet" href="./styles.css">
+  <link rel="stylesheet" href="./styles.css?v=20261207.1-qr-review">
 </head>
 <body>
   <div class="site-shell">
@@ -26,18 +26,26 @@
           <div class="intro-copy">
             <p class="eyebrow">PrimeX early access</p>
             <h1>Selected research compounds.</h1>
-            <p>Choose from our featured compounds, or open the wider range for Retatrutide 20mg and additional research compounds.</p>
+            <p>Browse individual compounds and research sets for your request.</p>
           </div>
         </div>
       </section>
 
-      <section class="featured-section" aria-labelledby="featured-title">
+      <div class="catalogue-section">
         <div class="container">
-          <div class="section-heading">
-            <div><p class="eyebrow">Current selection</p><h2 id="featured-title">Selected compounds</h2></div>
-            <p>Four featured compounds available below.</p>
-          </div>
-          <div id="featured" class="featured-grid"></div>
+          <section aria-labelledby="compounds-title">
+            <div class="section-heading">
+              <h2 id="compounds-title">Individual compounds</h2>
+            </div>
+            <div id="individualCompounds" class="catalogue-grid"></div>
+          </section>
+
+          <section class="research-sets-section" aria-labelledby="research-sets-title">
+            <div class="section-heading">
+              <h2 id="research-sets-title">Research Sets</h2>
+            </div>
+            <div id="researchSets" class="catalogue-grid"></div>
+          </section>
 
           <section id="requestShell" class="request-shell" aria-labelledby="request-title">
             <div class="request-intro">
@@ -50,38 +58,10 @@
               <button id="continueAction" class="primary-action" type="button">Continue to details <span aria-hidden="true">→</span></button>
             </div>
           </section>
-        </div>
-      </section>
-
-      <section class="support-section" aria-labelledby="support-title">
-        <div class="container">
-          <div class="section-heading support-heading">
-            <div><p class="eyebrow">Supporting categories</p><h2 id="support-title">Supporting categories</h2></div>
-            <p>Explore more of the PrimeX range below.</p>
-          </div>
-          <div class="category-grid">
-            <button type="button" class="category-card" data-drawer="wider" aria-expanded="false" aria-controls="supportDrawer">
-              <span><small>Wider range</small><strong>Retatrutide 20mg</strong><em>View Retatrutide and additional compounds</em></span><b aria-hidden="true">→</b>
-            </button>
-            <button type="button" class="category-card" data-drawer="beyond" aria-expanded="false" aria-controls="supportDrawer">
-              <span><small>Beyond peptides</small><strong>Cellular &amp; metabolic research</strong><em>NAD+ · 5-Amino-1MQ</em></span><b aria-hidden="true">→</b>
-            </button>
-            <button type="button" class="category-card" data-drawer="sets" aria-expanded="false" aria-controls="supportDrawer">
-              <span><small>Research sets</small><strong>Wolverine · Glow · Klow</strong><em>View the collection</em></span><b aria-hidden="true">→</b>
-            </button>
-          </div>
-
-          <div id="supportDrawer" class="drawer" role="region" aria-labelledby="drawerTitle" hidden>
-            <div class="drawer-header">
-              <div><p id="drawerEyebrow" class="eyebrow"></p><h3 id="drawerTitle"></h3><p id="drawerCopy"></p></div>
-              <button id="closeDrawer" type="button">Close <span aria-hidden="true">×</span></button>
-            </div>
-            <div id="drawerGrid" class="drawer-grid"></div>
-          </div>
 
           <div class="availability"><span aria-hidden="true">i</span><p><strong>Availability &amp; fulfilment.</strong> Availability and expected timings are confirmed after we receive your request. Some items may take up to 14 days before dispatch, although timings can vary and may be longer around weekends and holiday periods.</p></div>
         </div>
-      </section>
+      </div>
 
       <section id="requestDetails" class="details-section" aria-labelledby="details-title" hidden>
         <div class="container details-layout">
@@ -112,6 +92,6 @@
     <footer class="site-footer"><div class="container"><span>PrimeX BioLabs · Research Use Only · Not for human or veterinary use</span><a href="#top">Back to top ↑</a></div></footer>
   </div>
   <noscript>This request page requires JavaScript to manage your selected products.</noscript>
-  <script src="./app.js?v=20261130.1-qr" defer></script>
+  <script src="./app.js?v=20261207.1-qr-review" defer></script>
 </body>
 </html>
