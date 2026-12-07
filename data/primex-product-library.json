@@ -1,15 +1,10 @@
 {
   "metadata": {
     "schemaVersion": "primex-public-commercial-authority.v2",
-    "authorityVersion": "PX-COMMERCIAL-2026-08-17.2",
-    "effectiveDate": "2026-08-17",
-    "ownerStatus": "owner_approved_for_ecosystem_integration",
-    "purpose": "Single public-safe source for current customer-selectable PrimeX products and Research Sets.",
+    "authorityVersion": "PX-COMMERCIAL-2026-11-30.1",
+    "effectiveDate": "2026-11-30",
     "customerRoute": "/planner/",
-    "requestContract": "Customer clients select productCode and quantity. The server derives every approved commercial field.",
-    "historicalRule": "Retired and request-only records are excluded from new customer selection and remain historical only.",
-    "setPriceRule": "Wolverine £85, Glow £120 and Klow £165 are approved current prices. Each is supplied as separately identified vials, never as a premixed vial. Do not advertise a saving or discount.",
-    "privacyNote": "Public-safe data only. Supplier costs, margins, private prices, stock and fulfilment controls are excluded."
+    "purpose": "Public Early Access projection for the existing QR assortment."
   },
   "products": [
     {
@@ -52,8 +47,8 @@
       "productKind": "single_vial",
       "catalogSection": "featured",
       "displayOrder": 30,
-      "publicPrice": 95,
-      "priceDisplay": "£95",
+      "publicPrice": 120,
+      "priceDisplay": "£120",
       "priceMode": "fixed",
       "activeForNewRequest": true,
       "accent": "#2F7FA8",
@@ -84,8 +79,8 @@
       "productKind": "single_vial",
       "catalogSection": "beyond",
       "displayOrder": 50,
-      "publicPrice": 49,
-      "priceDisplay": "£49",
+      "publicPrice": 50,
+      "priceDisplay": "£50",
       "priceMode": "fixed",
       "activeForNewRequest": true,
       "accent": "#2F7FA8",
@@ -94,7 +89,9 @@
     },
     {
       "productCode": "AMINO1MQ50",
-      "aliases": ["AMINO50"],
+      "aliases": [
+        "AMINO50"
+      ],
       "displayName": "5-Amino-1MQ",
       "strength": "50mg",
       "supplyFormat": "1 vial",
@@ -117,14 +114,23 @@
       "productKind": "research_set",
       "catalogSection": "sets",
       "displayOrder": 70,
-      "publicPrice": 85,
-      "priceDisplay": "£85",
+      "publicPrice": 105,
+      "priceDisplay": "£105",
       "priceMode": "fixed",
       "activeForNewRequest": true,
       "accent": "#f08a2f",
       "family": "Research set",
       "contentsDisplay": "BPC-157 10mg + TB-500 10mg · separate vials",
-      "components": [{"productCode":"BPC10","quantity":1},{"productCode":"TB50010","quantity":1}]
+      "components": [
+        {
+          "productCode": "BPC10",
+          "quantity": 1
+        },
+        {
+          "productCode": "TB50010",
+          "quantity": 1
+        }
+      ]
     },
     {
       "productCode": "SET-GLOW70",
@@ -134,14 +140,27 @@
       "productKind": "research_set",
       "catalogSection": "sets",
       "displayOrder": 80,
-      "publicPrice": 120,
-      "priceDisplay": "£120",
+      "publicPrice": 155,
+      "priceDisplay": "£155",
       "priceMode": "fixed",
       "activeForNewRequest": true,
       "accent": "#8f65e5",
       "family": "Research set",
-      "contentsDisplay": "GHK-Cu 50mg + BPC-157 10mg + TB-500 10mg · separate vials",
-      "components": [{"productCode":"GHKCU50","quantity":1},{"productCode":"BPC10","quantity":1},{"productCode":"TB50010","quantity":1}]
+      "contentsDisplay": "GHK-Cu 50mg + BPC-157 10mg + KPV 10mg · separate vials",
+      "components": [
+        {
+          "productCode": "GHKCU50",
+          "quantity": 1
+        },
+        {
+          "productCode": "BPC10",
+          "quantity": 1
+        },
+        {
+          "productCode": "KPV10",
+          "quantity": 1
+        }
+      ]
     },
     {
       "productCode": "SET-KLOW80",
@@ -151,30 +170,31 @@
       "productKind": "research_set",
       "catalogSection": "sets",
       "displayOrder": 90,
-      "publicPrice": 165,
-      "priceDisplay": "£165",
+      "publicPrice": 200,
+      "priceDisplay": "£200",
       "priceMode": "fixed",
       "activeForNewRequest": true,
       "accent": "#7f92a6",
       "family": "Research set",
       "contentsDisplay": "GHK-Cu 50mg + BPC-157 10mg + TB-500 10mg + KPV 10mg · separate vials",
-      "components": [{"productCode":"GHKCU50","quantity":1},{"productCode":"BPC10","quantity":1},{"productCode":"TB50010","quantity":1},{"productCode":"KPV10","quantity":1}]
-    },
-    {
-      "productCode": "RTA20",
-      "displayName": "Retatrutide",
-      "strength": "20mg",
-      "supplyFormat": "1 vial",
-      "productKind": "single_vial",
-      "catalogSection": "wider",
-      "displayOrder": 100,
-      "publicPrice": 150,
-      "priceDisplay": "£150",
-      "priceMode": "fixed",
-      "activeForNewRequest": true,
-      "accent": "#2F7FA8",
-      "family": "Family reference 07",
-      "components": []
+      "components": [
+        {
+          "productCode": "GHKCU50",
+          "quantity": 1
+        },
+        {
+          "productCode": "BPC10",
+          "quantity": 1
+        },
+        {
+          "productCode": "TB50010",
+          "quantity": 1
+        },
+        {
+          "productCode": "KPV10",
+          "quantity": 1
+        }
+      ]
     },
     {
       "productCode": "BPC40",

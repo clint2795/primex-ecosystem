@@ -1,10 +1,11 @@
 "use strict";
 
 const EMAIL = "orders@primexbiolabs.co.uk";
-const COMMERCIAL_AUTHORITY_URL = "../data/primex-product-library.json";
+const COMMERCIAL_AUTHORITY_URL = "../data/primex-product-library.json?v=20261130.1-qr";
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const WHATSAPP_PATTERN = /^\+?[0-9()\s-]{7,20}$/;
 
+const QR_PRODUCT_CODES = new Set(["GHKCU50","BPC10","MOTSC40","DSIP5","NAD500","AMINO1MQ50","SET-WOLV10","SET-GLOW70","SET-KLOW80","BPC40","TB50010","KPV10","TA110","SS31_30"]);
 const DATA = { featured: [], beyond: [], sets: [], wider: [] };
 
 function validateCommercialAuthority(authority) {
@@ -12,11 +13,11 @@ function validateCommercialAuthority(authority) {
   const active = products.filter((product) => product.activeForNewRequest === true);
   const codes = new Set(active.map((product) => product.productCode));
   if (authority?.metadata?.schemaVersion !== "primex-public-commercial-authority.v2") throw new Error("Unsupported commercial authority schema");
-  if (!authority?.metadata?.authorityVersion) throw new Error("Commercial authority version missing");
-  if (active.length !== 15 || codes.size !== 15) throw new Error("Commercial authority must contain 15 unique active entries");
-  ["BPC40", "SET-WOLV10", "SET-GLOW70", "SET-KLOW80"].forEach((code) => {
-    if (!codes.has(code)) throw new Error(`Commercial authority missing ${code}`);
-  });
+  if (authority?.metadata?.authorityVersion !== "PX-COMMERCIAL-2026-11-30.1") throw new Error("Commercial authority version mismatch");
+  if (products.length !== QR_PRODUCT_CODES.size || active.length !== QR_PRODUCT_CODES.size ||
+      codes.size !== QR_PRODUCT_CODES.size || [...codes].some((code) => !QR_PRODUCT_CODES.has(code))) {
+    throw new Error("Commercial authority does not match the approved QR assortment");
+  }
   return active;
 }
 
