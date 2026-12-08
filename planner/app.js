@@ -1,11 +1,12 @@
 "use strict";
 
 const EMAIL = "orders@primexbiolabs.co.uk";
-const COMMERCIAL_AUTHORITY_URL = "../data/primex-product-library.json?v=20261208.1-qr";
+const COMMERCIAL_AUTHORITY_URL = "../data/primex-product-library.json?v=20261208.2-qr";
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const WHATSAPP_PATTERN = /^\+?[0-9()\s-]{7,20}$/;
 
-const QR_PRODUCT_CODES = new Set(["GHKCU50","BPC10","MOTSC40","DSIP5","NAD500","AMINO1MQ50","SET-WOLV10","SET-GLOW70","SET-KLOW80","BPC40","TB50010","KPV10","TA110","SS31_30"]);
+const QR_PRODUCT_CODES = new Set(["GHKCU50","BPC10","MOTSC10","MOTSC40","DSIP5","NAD500","AMINO1MQ50","SET-WOLV10","SET-GLOW70","SET-KLOW80","BPC40","TB50010","KPV10","TA110","SS31_30"]);
+const MOTS_CODES = new Set(["MOTSC10", "MOTSC40"]);
 let productsForDisplay = [];
 
 function validateCommercialAuthority(authority) {
@@ -13,7 +14,7 @@ function validateCommercialAuthority(authority) {
   const active = products.filter((product) => product.activeForNewRequest === true);
   const codes = new Set(active.map((product) => product.productCode));
   if (authority?.metadata?.schemaVersion !== "primex-public-commercial-authority.v2") throw new Error("Unsupported commercial authority schema");
-  if (authority?.metadata?.authorityVersion !== "PX-COMMERCIAL-2026-12-08.1") throw new Error("Commercial authority version mismatch");
+  if (authority?.metadata?.authorityVersion !== "PX-COMMERCIAL-2026-12-08.2") throw new Error("Commercial authority version mismatch");
   if (products.length !== QR_PRODUCT_CODES.size || active.length !== QR_PRODUCT_CODES.size ||
       codes.size !== QR_PRODUCT_CODES.size || [...codes].some((code) => !QR_PRODUCT_CODES.has(code))) {
     throw new Error("Commercial authority does not match the approved QR assortment");
@@ -29,7 +30,8 @@ function authorityProductForDisplay(product) {
     price: Number(product.publicPrice),
     accent: product.accent,
     kind: product.productKind,
-    contents: product.contentsDisplay || ""
+    contents: product.contentsDisplay || "",
+    availability: product.availabilityDisplay || ""
   };
 }
 
@@ -74,7 +76,8 @@ function total() {
 
 function productCard(product) {
   const isSelected = selected.some((item) => item.code === product.code);
-  const contents = product.contents ? `<p class="card-contents">${escapeHtml(product.contents)}</p>` : "";
+  const details = product.contents || product.availability;
+  const contents = details ? `<p class="card-contents">${escapeHtml(details)}</p>` : "";
   return `<article class="product-card" style="--accent:${product.accent}">
     <div class="card-plane" aria-hidden="true"></div>
     <h3>${escapeHtml(product.name)}</h3>
@@ -117,6 +120,7 @@ function resetRequestResult() {
   status.textContent = "";
   status.className = "form-status";
   $("#copyRequest").hidden = true;
+  $("#copyFinanceJson").hidden = !selected.some(item => MOTS_CODES.has(item.code));
 }
 
 function renderCatalogue() {
@@ -193,7 +197,7 @@ function validate() {
 function requestText(reference) {
   const form = formValues();
   const itemLines = selected.map((item) => {
-    const base = `- ${item.name} ${item.strength} x${item.quantity} — £${item.price * item.quantity}`;
+    const base = `- ${item.name} ${item.strength} x${item.quantity} — £${item.price * item.quantity}${item.availability ? " · " + item.availability : ""}`;
     return item.contents ? `${base}\n  ${item.contents}` : base;
   }).join("\n");
 
@@ -230,14 +234,7 @@ async function copyRequest() {
   if (error) return showStatus(error, true);
   const reference = getRequestReference();
   try {
-    const text = requestText(reference);
-    const mots = selected.find((item) => item.code === "MOTSC40");
-    const financeJson = mots ? JSON.stringify({
-      productCode: mots.code,
-      quantity: mots.quantity,
-      standardCataloguePrice: mots.price
-    }) : "";
-    await writeClipboard(financeJson ? text + "\n\nFinance catalogue JSON (indicative only):\n" + financeJson : text);
+    await writeClipboard(requestText(reference));
     showStatus(`Request copied. Reference: ${reference}. Paste it into an email to ${EMAIL} and press Send.`);
   } catch {
     showStatus("Copy was unavailable in this browser. Use the email request option instead.", true);
@@ -277,12 +274,37 @@ document.addEventListener("change", (event) => {
 });
 
 $("#continueAction").addEventListener("click", openDetails);
+async function copyFinanceJson() {
+  const error = validate();
+  if (error) return showStatus(error, true);
+  const form = formValues();
+  const payload = {
+    requestId: getRequestReference(),
+    source: "PrimeX Early Access",
+    authorityVersion: "PX-COMMERCIAL-2026-12-08.2",
+    customer: { name: form.name, email: form.email, whatsapp: form.whatsapp, preferredContact: form.method },
+    items: selected.map(item => ({ productCode: item.code, requestedName: item.name, requestedStrength: item.strength,
+      qty: item.quantity, standardCataloguePrice: item.price, priceMode: "fixed", publicSafeNotes: item.availability })),
+    requestNotes: form.notes
+  };
+  try {
+    await writeClipboard(JSON.stringify(payload, null, 2));
+    showStatus("Finance JSON copied. Reference: " + payload.requestId + ".");
+  } catch {
+    showStatus("Finance JSON could not be copied in this browser.", true);
+  }
+}
 $("#copyRequest").addEventListener("click", copyRequest);
+$("#copyFinanceJson").addEventListener("click", copyFinanceJson);
 $("#emailRequest").addEventListener("click", emailRequest);
 $("#requestForm").addEventListener("input", resetRequestResult);
 $("#requestForm").addEventListener("change", resetRequestResult);
 
-loadCommercialAuthority().then(renderAll).catch((error) => {
+loadCommercialAuthority().then(() => {
+  renderAll();
+  const requested = new URLSearchParams(location.search).get("product");
+  if (MOTS_CODES.has(requested)) addProduct(requested);
+}).catch((error) => {
   console.error(error);
   showCommercialAuthorityFailure();
 });
