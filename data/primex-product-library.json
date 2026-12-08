@@ -1,10 +1,11 @@
 {
   "metadata": {
     "schemaVersion": "primex-public-commercial-authority.v2",
-    "authorityVersion": "PX-COMMERCIAL-2026-11-30.1",
-    "effectiveDate": "2026-11-30",
+    "authorityVersion": "PX-COMMERCIAL-2026-12-08.1",
+    "effectiveDate": "2026-12-08",
     "customerRoute": "/planner/",
-    "purpose": "Public Early Access projection for the existing QR assortment."
+    "purpose": "Public Early Access projection for the existing QR assortment.",
+    "sourceAuthoritySha256": "DCB4DB14BEC3E5B4DBCB62EA8E3DA17ED1E250A1E3047922DD3C91AE23D4E9F8"
   },
   "products": [
     {
@@ -47,8 +48,8 @@
       "productKind": "single_vial",
       "catalogSection": "featured",
       "displayOrder": 30,
-      "publicPrice": 120,
-      "priceDisplay": "£120",
+      "publicPrice": 65,
+      "priceDisplay": "£65",
       "priceMode": "fixed",
       "activeForNewRequest": true,
       "accent": "#2F7FA8",

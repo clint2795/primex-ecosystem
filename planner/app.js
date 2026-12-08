@@ -1,7 +1,7 @@
 "use strict";
 
 const EMAIL = "orders@primexbiolabs.co.uk";
-const COMMERCIAL_AUTHORITY_URL = "../data/primex-product-library.json?v=20261130.1-qr";
+const COMMERCIAL_AUTHORITY_URL = "../data/primex-product-library.json?v=20261208.1-qr";
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const WHATSAPP_PATTERN = /^\+?[0-9()\s-]{7,20}$/;
 
@@ -13,7 +13,7 @@ function validateCommercialAuthority(authority) {
   const active = products.filter((product) => product.activeForNewRequest === true);
   const codes = new Set(active.map((product) => product.productCode));
   if (authority?.metadata?.schemaVersion !== "primex-public-commercial-authority.v2") throw new Error("Unsupported commercial authority schema");
-  if (authority?.metadata?.authorityVersion !== "PX-COMMERCIAL-2026-11-30.1") throw new Error("Commercial authority version mismatch");
+  if (authority?.metadata?.authorityVersion !== "PX-COMMERCIAL-2026-12-08.1") throw new Error("Commercial authority version mismatch");
   if (products.length !== QR_PRODUCT_CODES.size || active.length !== QR_PRODUCT_CODES.size ||
       codes.size !== QR_PRODUCT_CODES.size || [...codes].some((code) => !QR_PRODUCT_CODES.has(code))) {
     throw new Error("Commercial authority does not match the approved QR assortment");
@@ -230,7 +230,14 @@ async function copyRequest() {
   if (error) return showStatus(error, true);
   const reference = getRequestReference();
   try {
-    await writeClipboard(requestText(reference));
+    const text = requestText(reference);
+    const mots = selected.find((item) => item.code === "MOTSC40");
+    const financeJson = mots ? JSON.stringify({
+      productCode: mots.code,
+      quantity: mots.quantity,
+      standardCataloguePrice: mots.price
+    }) : "";
+    await writeClipboard(financeJson ? text + "\n\nFinance catalogue JSON (indicative only):\n" + financeJson : text);
     showStatus(`Request copied. Reference: ${reference}. Paste it into an email to ${EMAIL} and press Send.`);
   } catch {
     showStatus("Copy was unavailable in this browser. Use the email request option instead.", true);
